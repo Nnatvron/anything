@@ -1,18 +1,20 @@
-// Animation Timeline
+// ================= ANIMATION TIMELINE =================
 const animationTimeline = () => {
   const textBoxChars = document.getElementsByClassName("hbd-chatbox")[0];
   const hbd = document.getElementsByClassName("wish-hbd")[0];
 
   if (textBoxChars) {
-    textBoxChars.innerHTML = `<span>${textBoxChars.innerHTML
-      .split("")
-      .join("</span><span>")}</span>`;
+    textBoxChars.innerHTML =
+      "<span>" +
+      textBoxChars.innerHTML.split("").join("</span><span>") +
+      "</span>";
   }
 
   if (hbd) {
-    hbd.innerHTML = `<span>${hbd.innerHTML
-      .split("")
-      .join("</span><span>")}</span>`;
+    hbd.innerHTML =
+      "<span>" +
+      hbd.innerHTML.split("").join("</span><span>") +
+      "</span>";
   }
 
   const ideaTextTrans = {
@@ -79,48 +81,69 @@ const animationTimeline = () => {
       rotation: -15,
       ease: Expo.easeOut,
     }, 0.2, "+=1")
-    .staggerFromTo(".baloons img", 2.5, {
-      opacity: 0.9,
-      y: 1400,
-    }, {
-      opacity: 1,
-      y: -1000,
-    }, 0.2)
-    .from(".girl-dp", 0.5, {
-      scale: 3.5,
-      opacity: 0,
-      x: 25,
-      y: -25,
-      rotationZ: -45,
-    }, "-=2")
-    .staggerFrom(".wish-hbd span", 0.7, {
-      opacity: 0,
-      y: -50,
-      rotation: 150,
-      skewX: "30deg",
-      ease: Elastic.easeOut.config(1, 0.5),
-    }, 0.1)
-    .staggerFromTo(".wish-hbd span", 0.7, {
-      scale: 1.4,
-      rotationY: 150,
-    }, {
-      scale: 1,
-      rotationY: 0,
-      color: "#ff69b4",
-      ease: Expo.easeOut,
-    }, 0.1, "party")
-    .from(".wish h5", 0.5, {
-      opacity: 0,
-      y: 10,
-      skewX: "-15deg",
-    }, "party")
-    .staggerTo(".eight svg", 1.5, {
-      visibility: "visible",
-      opacity: 0,
-      scale: 80,
-      repeat: 3,
-      repeatDelay: 1.4,
-    }, 0.3)
+    .staggerFromTo(
+      ".baloons img",
+      2.5,
+      {
+        opacity: 0.9,
+        y: 1400,
+      },
+      {
+        opacity: 1,
+        y: -1000,
+      },
+      0.2
+    )
+    .from(
+      ".girl-dp",
+      0.5,
+      {
+        scale: 3.5,
+        opacity: 0,
+        x: 25,
+        y: -25,
+        rotationZ: -45,
+      },
+      "-=2"
+    )
+    .staggerFrom(
+      ".wish-hbd span",
+      0.7,
+      {
+        opacity: 0,
+        y: -50,
+        rotation: 150,
+        skewX: "30deg",
+        ease: Elastic.easeOut.config(1, 0.5),
+      },
+      0.1
+    )
+    .staggerFromTo(
+      ".wish-hbd span",
+      0.7,
+      {
+        scale: 1.4,
+        rotationY: 150,
+      },
+      {
+        scale: 1,
+        rotationY: 0,
+        color: "#ff69b4",
+        ease: Expo.easeOut,
+      },
+      0.1,
+      "party"
+    )
+    .from(
+      ".wish h5",
+      0.5,
+      {
+        opacity: 0,
+        y: 10,
+        skewX: "-15deg",
+      },
+      "party"
+    )
     .to(".six", 0.5, {
       opacity: 0,
       y: 30,
@@ -137,17 +160,15 @@ const animationTimeline = () => {
   }
 };
 
-
-// SAFE Fetch
+// ================= SAFE FETCH =================
 const fetchData = () => {
-  fetch("customize.json")
+  return fetch("customize.json")
     .then((res) => res.json())
     .then((data) => {
       Object.keys(data).forEach((key) => {
         if (data[key] !== "") {
           const el = document.getElementById(key);
-
-          if (!el) return; // 🔥 prevent crash
+          if (!el) return;
 
           if (key === "imagePath") {
             el.setAttribute("src", data[key]);
@@ -157,14 +178,25 @@ const fetchData = () => {
         }
       });
     })
-    .catch((err) => {
-      console.log("Fetch error:", err);
-    });
+    .catch(() => {});
 };
 
+// ================= MUSIC + START CONTROL =================
+const music = document.getElementById("bgMusic");
 
-// Run in proper sequence
-window.addEventListener("load", () => {
-  fetchData();
-  animationTimeline();
-});
+function startExperience() {
+  if (music) {
+    music.volume = 0.2;
+    music.currentTime = 108; // mulai dari menit 1:30
+    music.play().catch(() => {});
+  }
+
+  fetchData().then(() => {
+    animationTimeline();
+  });
+
+  window.removeEventListener("click", startExperience);
+}
+
+// Tunggu klik pertama
+window.addEventListener("click", startExperience);
